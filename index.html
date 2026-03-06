@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Trending News - ข่าวกระแส</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Prompt', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+    .app-container { max-width: 480px; margin: 0 auto; min-height: 100vh; background: #f8fafc; box-shadow: 0 0 40px rgba(0,0,0,0.2); }
+    .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; color: white; padding-top: 48px; }
+    .header h1 { font-size: 24px; font-weight: 700; }
+    .header p { font-size: 14px; opacity: 0.9; margin-top: 4px; }
+    .tab-bar { display: flex; gap: 8px; padding: 12px 16px; background: white; overflow-x: auto; border-bottom: 1px solid #e2e8f0; }
+    .tab { padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 500; white-space: nowrap; transition: all 0.2s; }
+    .tab.active { background: #667eea; color: white; }
+    .tab:not(.active) { background: #f1f5f9; color: #64748b; }
+    .content { padding: 16px; }
+    .card { background: white; border-radius: 16px; overflow: hidden; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .card-img { width: 100%; height: 180px; object-fit: cover; }
+    .card-body { padding: 16px; }
+    .tag { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-bottom: 8px; }
+    .tag-tech { background: #ede9fe; color: #7c3aed; }
+    .tag-thai { background: #fee2e2; color: #dc2626; }
+    .tag-world { background: #dbeafe; color: #2563eb; }
+    .tag-econ { background: #fef3c7; color: #d97706; }
+    .card-title { font-size: 16px; font-weight: 600; color: #1f2937; line-height: 1.4; margin-bottom: 8px; }
+    .card-desc { font-size: 14px; color: #64748b; line-height: 1.5; }
+    .card-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+    .card-time { font-size: 12px; color: #94a3b8; }
+    .card-source { font-size: 12px; color: #667eea; font-weight: 500; }
+    .loading { text-align: center; padding: 40px; color: #64748b; }
+    .spinner { width: 40px; height: 40px; border: 3px solid #e2e8f0; border-top-color: #667eea; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 16px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .fab { position: fixed; bottom: 24px; right: 24px; width: 56px; height: 56px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; box-shadow: 0 4px 20px rgba(102,126,234,0.5); cursor: pointer; }
+    .refresh-btn { position: absolute; top: 16px; right: 16px; background: rgba(255,255,255,0.2); border: none; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: white; cursor: pointer; }
+    .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; justify-content: space-around; padding: 12px 0; border-top: 1px solid #e2e8f0; z-index: 100; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #94a3b8; font-size: 12px; }
+    .nav-item.active { color: #667eea; }
+    .nav-icon { font-size: 24px; }
+    .content-with-nav { padding-bottom: 80px; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="header" style="position: relative;">
+      <button class="refresh-btn" onclick="loadNews()">🔄</button>
+      <h1>📰 Trending News</h1>
+      <p>ข่าวกระแส อัพเดททุกวัน</p>
+    </div>
+    
+    <div class="tab-bar">
+      <button class="tab active" onclick="filterNews('all', this)">ทั้งหมด</button>
+      <button class="tab" onclick="filterNews('tech', this)">Tech</button>
+      <button class="tab" onclick="filterNews('thai', this)">ไทย</button>
+      <button class="tab" onclick="filterNews('world', this)">โลก</button>
+      <button class="tab" onclick="filterNews('econ', this)">เศรษฐกิจ</button>
+    </div>
+    
+    <div class="content content-with-nav" id="newsContainer">
+      <div class="loading">
+        <div class="spinner"></div>
+        <p>กำลังโหลดข่าว...</p>
+      </div>
+    </div>
+    
+    <div class="nav-bar">
+      <div class="nav-item active">
+        <span class="nav-icon">🏠</span>
+        <span>หน้าแรก</span>
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon">🔍</span>
+        <span>ค้นหา</span>
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon">🔖</span>
+        <span>บันทึก</span>
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon">⚙️</span>
+        <span>ตั้งค่า</span>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    const newsData = [
+      {
+        id: 1,
+        category: 'econ',
+        title: 'ไทยเร่งหาซื้อน้ำมันภายใน 1 สัปดาห์ ลดพึ่ง Middle East',
+        description: 'รัฐบาลไทยเตรียมมาตรการเร่งด่วนเพื่อแก้ปัญหาน้ำมันขาดตลาด หลังจากสถานการณ์ความตึงเครียดในตะวันออกกลาง',
+        image: 'https://images.unsplash.com/photo-1513828583688-c52646db42da?w=800&q=80',
+        time: '2 ชั่วโมงก่อน',
+        source: 'กรุงเทพธุรกิจ'
+      },
+      {
+        id: 2,
+        category: 'world',
+        title: 'สงคราม Middle East เข้าวันที่ 5 ระเบิดซ้ำที่อิหร่าน',
+        description: 'ความตึงเครียดในตะวันออกกลางยังคงดำเนินต่อไป มีรายงานเหตุระเบิดหลายจุดในภูมิภาค',
+        image: 'https://images.unsplash.com/photo-1609607847926-6d91553d1f1e?w=400&q=80',
+        time: '1 ชั่วโมงก่อน',
+        source: 'BBC Thai'
+      },
+      {
+        id: 3,
+        category: 'tech',
+        title: 'Apple เปิดตัว iPhone 17e พร้อมโปรโมชั่น 3 เดือนฟรี',
+        description: 'Apple ประกาศเปิดตัว iPhone รุ่นใหม่ในราคาที่เข้าถึงได้ง่าย พร้อมบริการฟรี 3 เดือน',
+        image: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400&q=80',
+        time: '4 ชั่วโมงก่อน',
+        source: 'TechCrunch'
+      },
+      {
+        id: 4,
+        category: 'thai',
+        title: 'ระเบิดซ้ำที่จังหวัดสุรินทร์ บาดเจ็บ 12 ราย',
+        description: 'เหตุการณ์ระเบิดในจังหวัดสุรินทร์สร้างความตกใจให้ชาวบ้าน มีผู้ได้รับบาดเจ็บ 12 ราย',
+        image: 'https://images.unsplash.com/photo-1584269600464-37b1b58a9fe7?w=400&q=80',
+        time: '5 ชั่วโมงก่อน',
+        source: 'Thai PBS'
+      },
+      {
+        id: 5,
+        category: 'tech',
+        title: 'Broadcom คาดรายได้ AI Chips ทะลุ 100B ภายในปี 2027',
+        description: 'Broadcom ประกาศวิสัยทัศน์ใหม่ คาดว่าจะมีรายได้จากชิป AI มากกว่า 1 แสนล้านดอลลาร์ภายในปี 2027',
+        image: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=400&q=80',
+        time: '6 ชั่วโมงก่อน',
+        source: 'Reuters'
+      },
+      {
+        id: 6,
+        category: 'econ',
+        title: 'ราคาทองคำพุ่งสูงสุดในรอบ 3 เดือน',
+        description: 'นักลงทุนแห่ซื้อทองคำเพื่อป้องกันความเสี่ยง หลังจากสถานการณ์โลกไม่แน่นอน',
+        image: 'https://images.unsplash.com/photo-1610375461246-83df859d849d?w=400&q=80',
+        time: '8 ชั่วโมงก่อน',
+        source: 'Bloomberg'
+      }
+    ];
+    
+    let currentFilter = 'all';
+    
+    function filterNews(category, btn) {
+      currentFilter = category;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      renderNews();
+    }
+    
+    function renderNews() {
+      const container = document.getElementById('newsContainer');
+      const filtered = currentFilter === 'all' 
+        ? newsData 
+        : newsData.filter(n => n.category === currentFilter);
+      
+      container.innerHTML = filtered.map(news => `
+        <div class="card">
+          <img class="card-img" src="${news.image}" alt="${news.title}" loading="lazy" 
+               onerror="this.src='https://via.placeholder.com/400x180/667eea/ffffff?text=News'">
+          <div class="card-body">
+            <span class="tag tag-${news.category}">${getCategoryName(news.category)}</span>
+            <h2 class="card-title">${news.title}</h2>
+            <p class="card-desc">${news.description}</p>
+            <div class="card-meta">
+              <span class="card-source">${news.source}</span>
+              <span class="card-time">${news.time}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    function getCategoryName(cat) {
+      const names = { tech: 'Tech', thai: 'ไทย', world: 'โลก', econ: 'เศรษฐกิจ' };
+      return names[cat] || cat;
+    }
+    
+    function loadNews() {
+      const container = document.getElementById('newsContainer');
+      container.innerHTML = `
+        <div class="loading">
+          <div class="spinner"></div>
+          <p>กำลังโหลดข่าว...</p>
+        </div>
+      `;
+      setTimeout(renderNews, 800);
+    }
+    
+    // Initial load
+    renderNews();
+  </script>
+</body>
+</html>
