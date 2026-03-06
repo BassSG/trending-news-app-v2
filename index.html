@@ -12,83 +12,172 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: 'Prompt', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; -webkit-font-smoothing: antialiased; }
-    .app-container { max-width: 480px; margin: 0 auto; min-height: 100vh; background: #f8fafc; box-shadow: 0 0 40px rgba(0,0,0,0.2); }
-    .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; color: white; padding-top: 48px; }
-    .header h1 { font-size: 24px; font-weight: 700; }
-    .header p { font-size: 14px; opacity: 0.9; margin-top: 4px; }
-    .tab-bar { display: flex; gap: 8px; padding: 12px 16px; background: white; overflow-x: auto; border-bottom: 1px solid #e2e8f0; }
-    .tab { padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 500; white-space: nowrap; transition: all 0.2s; }
-    .tab.active { background: #667eea; color: white; }
-    .tab:not(.active) { background: #f1f5f9; color: #64748b; }
-    .content { padding: 16px; }
-    .card { background: white; border-radius: 16px; overflow: hidden; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-    .card-img { width: 100%; height: 180px; object-fit: cover; }
-    .card-body { padding: 16px; }
-    .tag { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-bottom: 8px; }
+    body { font-family: 'Prompt', sans-serif; background: #f0f2f5; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    
+    /* Header */
+    .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 16px; padding-top: 48px; color: white; position: relative; overflow: hidden; }
+    .header::before { content: ''; position: absolute; top: -50%; right: -20%; width: 200px; height: 200px; background: rgba(255,255,255,0.1); border-radius: 50%; }
+    .header::after { content: ''; position: absolute; bottom: -30%; left: -10%; width: 150px; height: 150px; background: rgba(255,255,255,0.08); border-radius: 50%; }
+    .header-content { position: relative; z-index: 1; }
+    .header h1 { font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .header p { font-size: 13px; opacity: 0.9; margin-top: 4px; }
+    
+    /* Search Bar */
+    .search-bar { background: white; margin: 16px; border-radius: 16px; padding: 4px; display: flex; align-items: center; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+    .search-bar input { flex: 1; border: none; padding: 12px 16px; font-size: 14px; font-family: 'Prompt', sans-serif; outline: none; }
+    .search-bar button { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; width: 44px; height: 44px; border-radius: 12px; color: white; font-size: 16px; cursor: pointer; }
+    
+    /* Hero Section */
+    .hero { margin: 0 16px 16px; position: relative; border-radius: 20px; overflow: hidden; height: 200px; box-shadow: 0 8px 32px rgba(0,0,0,0.15); }
+    .hero img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-overlay { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0,0,0,0.8)); padding: 60px 16px 16px; color: white; }
+    .hero-tag { background: #ef4444; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; display: inline-block; margin-bottom: 8px; }
+    .hero-title { font-size: 18px; font-weight: 700; line-height: 1.3; }
+    
+    /* Section Title */
+    .section-title { display: flex; justify-content: space-between; align-items: center; padding: 0 16px; margin-bottom: 12px; }
+    .section-title h2 { font-size: 18px; font-weight: 700; color: #1f2937; }
+    .section-title a { color: #667eea; font-size: 14px; text-decoration: none; font-weight: 500; }
+    
+    /* Categories */
+    .categories { display: flex; gap: 8px; padding: 0 16px; overflow-x: auto; margin-bottom: 16px; scrollbar-width: none; }
+    .categories::-webkit-scrollbar { display: none; }
+    .category { padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: all 0.2s; border: none; background: white; color: #64748b; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .category.active { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+    
+    /* News Cards */
+    .news-grid { display: grid; grid-template-columns: 1fr; gap: 16px; padding: 0 16px; padding-bottom: 100px; }
+    .news-card { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08); transition: transform 0.3s, box-shadow 0.3s; }
+    .news-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.15); }
+    .news-card-img { width: 100%; height: 160px; object-fit: cover; }
+    .news-card-body { padding: 16px; }
+    .news-tag { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+    .tag-breaking { background: #fee2e2; color: #dc2626; }
     .tag-tech { background: #ede9fe; color: #7c3aed; }
-    .tag-thai { background: #fee2e2; color: #dc2626; }
+    .tag-thai { background: #dcfce7; color: #16a34a; }
     .tag-world { background: #dbeafe; color: #2563eb; }
     .tag-econ { background: #fef3c7; color: #d97706; }
-    .card-title { font-size: 16px; font-weight: 600; color: #1f2937; line-height: 1.4; margin-bottom: 8px; }
-    .card-desc { font-size: 14px; color: #64748b; line-height: 1.5; }
-    .card-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
-    .card-time { font-size: 12px; color: #94a3b8; }
-    .card-source { font-size: 12px; color: #667eea; font-weight: 500; }
-    .loading { text-align: center; padding: 40px; color: #64748b; }
-    .spinner { width: 40px; height: 40px; border: 3px solid #e2e8f0; border-top-color: #667eea; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 16px; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .fab { position: fixed; bottom: 24px; right: 24px; width: 56px; height: 56px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; box-shadow: 0 4px 20px rgba(102,126,234,0.5); cursor: pointer; }
-    .refresh-btn { position: absolute; top: 16px; right: 16px; background: rgba(255,255,255,0.2); border: none; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: white; cursor: pointer; }
-    .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; justify-content: space-around; padding: 12px 0; border-top: 1px solid #e2e8f0; z-index: 100; }
-    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #94a3b8; font-size: 12px; }
+    .news-title { font-size: 15px; font-weight: 600; color: #1f2937; line-height: 1.4; margin-bottom: 8px; }
+    .news-desc { font-size: 13px; color: #64748b; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .news-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid #f1f5f9; }
+    .news-source { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #64748b; font-weight: 500; }
+    .news-source i { color: #667eea; }
+    .news-time { font-size: 12px; color: #94a3b8; }
+    
+    /* Large Card */
+    .news-card-large { display: flex; flex-direction: column; }
+    .news-card-large .news-card-img { height: 180px; }
+    
+    /* Bottom Navigation */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; justify-content: space-around; padding: 12px 0 24px; border-top: 1px solid #e5e7eb; box-shadow: 0 -4px 20px rgba(0,0,0,0.08); z-index: 100; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #94a3b8; font-size: 11px; cursor: pointer; transition: all 0.2s; }
     .nav-item.active { color: #667eea; }
-    .nav-icon { font-size: 24px; }
-    .content-with-nav { padding-bottom: 80px; }
+    .nav-item i { font-size: 22px; margin-bottom: 2px; }
+    .nav-item.active i { transform: scale(1.1); }
+    
+    /* Floating Action Button */
+    .fab { position: fixed; bottom: 100px; right: 20px; width: 56px; height: 56px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; box-shadow: 0 8px 24px rgba(102,126,234,0.5); cursor: pointer; z-index: 99; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { box-shadow: 0 8px 24px rgba(102,126,234,0.5); } 50% { box-shadow: 0 8px 32px rgba(102,126,234,0.7); } }
+    
+    /* Breaking News Ticker */
+    .ticker { background: linear-gradient(90deg, #ef4444, #f97316); color: white; padding: 10px 16px; display: flex; align-items: center; gap: 12px; overflow: hidden; }
+    .ticker-label { background: white; color: #ef4444; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .ticker-content { flex: 1; overflow: hidden; white-space: nowrap; }
+    .ticker-text { display: inline-block; animation: ticker 20s linear infinite; font-size: 13px; font-weight: 500; }
+    @keyframes ticker { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+    
+    /* Skeleton Loading */
+    .skeleton { background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    
+    /* Pull to refresh */
+    .pull-refresh { text-align: center; padding: 16px; color: #64748b; font-size: 13px; display: none; }
+    .pull-refresh.active { display: block; }
   </style>
 </head>
 <body>
-  <div class="app-container">
-    <div class="header" style="position: relative;">
-      <button class="refresh-btn" onclick="loadNews()">🔄</button>
-      <h1>📰 Trending News</h1>
-      <p>ข่าวกระแส อัพเดททุกวัน</p>
+  <!-- Breaking News Ticker -->
+  <div class="ticker">
+    <span class="ticker-label">BREAKING</span>
+    <div class="ticker-content">
+      <span class="ticker-text">🔥 ไทยเร่งหาซื้อน้ำมันภายใน 1 สัปดาห์ | 📱 Apple เปิดตัว iPhone 17e | 🌍 สงคราม Middle East เข้าวันที่ 5 | 💰 ราคาทองคำพุ่งสูงสุดในรอบ 3 เดือน</span>
     </div>
-    
-    <div class="tab-bar">
-      <button class="tab active" onclick="filterNews('all', this)">ทั้งหมด</button>
-      <button class="tab" onclick="filterNews('tech', this)">Tech</button>
-      <button class="tab" onclick="filterNews('thai', this)">ไทย</button>
-      <button class="tab" onclick="filterNews('world', this)">โลก</button>
-      <button class="tab" onclick="filterNews('econ', this)">เศรษฐกิจ</button>
+  </div>
+  
+  <!-- Header -->
+  <div class="header">
+    <div class="header-content">
+      <h1><i class="fas fa-fire"></i> Trending News</h1>
+      <p>ข่าวกระแส • อัพเดททุกวัน • {{year}}</p>
     </div>
-    
-    <div class="content content-with-nav" id="newsContainer">
-      <div class="loading">
-        <div class="spinner"></div>
-        <p>กำลังโหลดข่าว...</p>
-      </div>
+  </div>
+  
+  <!-- Search Bar -->
+  <div class="search-bar">
+    <input type="text" placeholder="ค้นหาข่าว..." id="searchInput">
+    <button onclick="searchNews()"><i class="fas fa-search"></i></button>
+  </div>
+  
+  <!-- Hero Section -->
+  <div class="hero" onclick="openNews(1)">
+    <img src="https://images.unsplash.com/photo-1513828583688-c52646db42da?w=800&q=80" alt="Hero">
+    <div class="hero-overlay">
+      <span class="hero-tag">🔥 ข่าวด่วน</span>
+      <h2 class="hero-title">ไทยเร่งหาซื้อน้ำมันภายใน 1 สัปดาห์ ลดพึ่ง Middle East</h2>
     </div>
-    
-    <div class="nav-bar">
-      <div class="nav-item active">
-        <span class="nav-icon">🏠</span>
-        <span>หน้าแรก</span>
-      </div>
-      <div class="nav-item">
-        <span class="nav-icon">🔍</span>
-        <span>ค้นหา</span>
-      </div>
-      <div class="nav-item">
-        <span class="nav-icon">🔖</span>
-        <span>บันทึก</span>
-      </div>
-      <div class="nav-item">
-        <span class="nav-icon">⚙️</span>
-        <span>ตั้งค่า</span>
-      </div>
+  </div>
+  
+  <!-- Categories -->
+  <div class="categories">
+    <button class="category active" onclick="filterCategory('all', this)">ทั้งหมด</button>
+    <button class="category" onclick="filterCategory('breaking', this)">🔥 ด่วน</button>
+    <button class="category" onclick="filterCategory('tech', this)">📱 Tech</button>
+    <button class="category" onclick="filterCategory('thai', this)">🇹🇭 ไทย</button>
+    <button class="category" onclick="filterCategory('world', this)">🌍 โลก</button>
+    <button class="category" onclick="filterCategory('econ', this)">💰 เศรษฐกิจ</button>
+  </div>
+  
+  <!-- Section Title -->
+  <div class="section-title">
+    <h2><i class="fas fa-clock"></i> ข่าวล่าสุด</h2>
+    <a href="#">ดูทั้งหมด <i class="fas fa-chevron-right"></i></a>
+  </div>
+  
+  <!-- Pull to Refresh -->
+  <div class="pull-refresh" id="pullRefresh">
+    <i class="fas fa-arrow-down"></i> ดึงเพื่อรีเฟรช
+  </div>
+  
+  <!-- News Grid -->
+  <div class="news-grid" id="newsGrid">
+    <!-- News cards will be rendered here -->
+  </div>
+  
+  <!-- Floating Action Button -->
+  <div class="fab" onclick="scrollToTop()">
+    <i class="fas fa-arrow-up"></i>
+  </div>
+  
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="setActiveNav(this, 'home')">
+      <i class="fas fa-home"></i>
+      <span>หน้าแรก</span>
+    </div>
+    <div class="nav-item" onclick="setActiveNav(this, 'explore')">
+      <i class="fas fa-compass"></i>
+      <span>สำรวจ</span>
+    </div>
+    <div class="nav-item" onclick="setActiveNav(this, 'saved')">
+      <i class="fas fa-bookmark"></i>
+      <span>บันทึก</span>
+    </div>
+    <div class="nav-item" onclick="setActiveNav(this, 'profile')">
+      <i class="fas fa-user"></i>
+      <span>โปรไฟล์</span>
     </div>
   </div>
   
@@ -96,12 +185,13 @@
     const newsData = [
       {
         id: 1,
-        category: 'econ',
+        category: 'breaking',
         title: 'ไทยเร่งหาซื้อน้ำมันภายใน 1 สัปดาห์ ลดพึ่ง Middle East',
-        description: 'รัฐบาลไทยเตรียมมาตรการเร่งด่วนเพื่อแก้ปัญหาน้ำมันขาดตลาด หลังจากสถานการณ์ความตึงเครียดในตะวันออกกลาง',
+        description: 'รัฐบาลไทยเตรียมมาตรการเร่งด่วนเพื่อแก้ปัญหาน้ำมันขาดตลาด หลังจากสถานการณ์ความตึงเครียดในตะวันออกกลางทวีความรุนแรงขึ้น',
         image: 'https://images.unsplash.com/photo-1513828583688-c52646db42da?w=800&q=80',
-        time: '2 ชั่วโมงก่อน',
-        source: 'กรุงเทพธุรกิจ'
+        time: '2 ชม. ก่อน',
+        source: 'กรุงเทพธุรกิจ',
+        isLarge: true
       },
       {
         id: 2,
@@ -109,16 +199,16 @@
         title: 'สงคราม Middle East เข้าวันที่ 5 ระเบิดซ้ำที่อิหร่าน',
         description: 'ความตึงเครียดในตะวันออกกลางยังคงดำเนินต่อไป มีรายงานเหตุระเบิดหลายจุดในภูมิภาค',
         image: 'https://images.unsplash.com/photo-1609607847926-6d91553d1f1e?w=400&q=80',
-        time: '1 ชั่วโมงก่อน',
-        source: 'BBC Thai'
+        time: '3 ชม. ก่อน',
+        source'
       },
-      {
+     : 'BBC Thai {
         id: 3,
         category: 'tech',
         title: 'Apple เปิดตัว iPhone 17e พร้อมโปรโมชั่น 3 เดือนฟรี',
         description: 'Apple ประกาศเปิดตัว iPhone รุ่นใหม่ในราคาที่เข้าถึงได้ง่าย พร้อมบริการฟรี 3 เดือน',
         image: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400&q=80',
-        time: '4 ชั่วโมงก่อน',
+        time: '4 ชม. ก่อน',
         source: 'TechCrunch'
       },
       {
@@ -127,7 +217,7 @@
         title: 'ระเบิดซ้ำที่จังหวัดสุรินทร์ บาดเจ็บ 12 ราย',
         description: 'เหตุการณ์ระเบิดในจังหวัดสุรินทร์สร้างความตกใจให้ชาวบ้าน มีผู้ได้รับบาดเจ็บ 12 ราย',
         image: 'https://images.unsplash.com/photo-1584269600464-37b1b58a9fe7?w=400&q=80',
-        time: '5 ชั่วโมงก่อน',
+        time: '5 ชม. ก่อน',
         source: 'Thai PBS'
       },
       {
@@ -136,7 +226,7 @@
         title: 'Broadcom คาดรายได้ AI Chips ทะลุ 100B ภายในปี 2027',
         description: 'Broadcom ประกาศวิสัยทัศน์ใหม่ คาดว่าจะมีรายได้จากชิป AI มากกว่า 1 แสนล้านดอลลาร์ภายในปี 2027',
         image: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=400&q=80',
-        time: '6 ชั่วโมงก่อน',
+        time: '6 ชม. ก่อน',
         source: 'Reuters'
       },
       {
@@ -145,61 +235,176 @@
         title: 'ราคาทองคำพุ่งสูงสุดในรอบ 3 เดือน',
         description: 'นักลงทุนแห่ซื้อทองคำเพื่อป้องกันความเสี่ยง หลังจากสถานการณ์โลกไม่แน่นอน',
         image: 'https://images.unsplash.com/photo-1610375461246-83df859d849d?w=400&q=80',
-        time: '8 ชั่วโมงก่อน',
+        time: '8 ชม. ก่อน',
         source: 'Bloomberg'
+      },
+      {
+        id: 7,
+        category: 'tech',
+        title: 'Google I/O 2026 จัดวันไหน? ลุ้น AI จัดเต็ม',
+        description: 'งาน Google I/O 2026 กำลังจะมาถึง คาดว่าจะมีการเปิดตัว AI ใหม่ๆ มากมาย',
+        image: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=400&q=80',
+        time: '10 ชม. ก่อน',
+        source: 'The Verge'
+      },
+      {
+        id: 8,
+        category: 'thai',
+        title: 'กทม. เปิดสถานีรถไฟฟ้าสายสีม่วง 5 สถานีใหม่',
+        description: 'กรุงเทพมหานครเปิดให้บริการสถานีรถไฟฟ้าสายสีม่วงเพิ่มอีก 5 สถานี',
+        image: 'https://images.unsplash.com/photo-1520333789090-1afc82db536a?w=400&q=80',
+        time: '12 ชม. ก่อน',
+        source: 'Mthai News'
       }
     ];
     
-    let currentFilter = 'all';
+    let currentCategory = 'all';
+    let savedNews = [];
     
-    function filterNews(category, btn) {
-      currentFilter = category;
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    function getCategoryInfo(cat) {
+      const info = {
+        breaking: { name: '🔥 ด่วน', class: 'tag-breaking' },
+        tech: { name: '📱 Tech', class: 'tag-tech' },
+        thai: { name: '🇹🇭 ไทย', class: 'tag-thai' },
+        world: { name: '🌍 โลก', class: 'tag-world' },
+        econ: { name: '💰 เศรษฐกิจ', class: 'tag-econ' }
+      };
+      return info[cat] || { name: cat, class: '' };
+    }
+    
+    function renderNews() {
+      const grid = document.getElementById('newsGrid');
+      const filtered = currentCategory === 'all' 
+        ? newsData 
+        : newsData.filter(n => n.category === currentCategory);
+      
+      grid.innerHTML = filtered.map(news => {
+        const catInfo = getCategoryInfo(news.category);
+        return `
+          <div class="news-card ${news.isLarge ? 'news-card-large' : ''}" onclick="openNews(${news.id})">
+            <img class="news-card-img" src="${news.image}" alt="${news.title}" loading="lazy" 
+                 onerror="this.src='https://via.placeholder.com/400x180/667eea/ffffff?text=News'">
+            <div class="news-card-body">
+              <span class="news-tag ${catInfo.class}">${catInfo.name}</span>
+              <h3 class="news-title">${news.title}</h3>
+              <p class="news-desc">${news.description}</p>
+              <div class="news-meta">
+                <span class="news-source"><i class="fas fa-newspaper"></i> ${news.source}</span>
+                <span class="news-time"><i class="far fa-clock"></i> ${news.time}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    function filterCategory(category, btn) {
+      currentCategory = category;
+      document.querySelectorAll('.category').forEach(c => c.classList.remove('active'));
       btn.classList.add('active');
       renderNews();
     }
     
-    function renderNews() {
-      const container = document.getElementById('newsContainer');
-      const filtered = currentFilter === 'all' 
-        ? newsData 
-        : newsData.filter(n => n.category === currentFilter);
+    function searchNews() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      if (!query) return;
       
-      container.innerHTML = filtered.map(news => `
-        <div class="card">
-          <img class="card-img" src="${news.image}" alt="${news.title}" loading="lazy" 
-               onerror="this.src='https://via.placeholder.com/400x180/667eea/ffffff?text=News'">
-          <div class="card-body">
-            <span class="tag tag-${news.category}">${getCategoryName(news.category)}</span>
-            <h2 class="card-title">${news.title}</h2>
-            <p class="card-desc">${news.description}</p>
-            <div class="card-meta">
-              <span class="card-source">${news.source}</span>
-              <span class="card-time">${news.time}</span>
-            </div>
+      const grid = document.getElementById('newsGrid');
+      const filtered = newsData.filter(n => 
+        n.title.toLowerCase().includes(query) || 
+        n.description.toLowerCase().includes(query)
+      );
+      
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div style="text-align: center; padding: 40px; color: #64748b;">
+            <i class="fas fa-search" style="font-size: 48px; margin-bottom: 16px;"></i>
+            <p>ไม่พบข่าวที่ค้นหา</p>
           </div>
-        </div>
-      `).join('');
+        `;
+      } else {
+        currentCategory = 'search';
+        document.querySelectorAll('.category').forEach(c => c.classList.remove('active'));
+        grid.innerHTML = filtered.map(news => {
+          const catInfo = getCategoryInfo(news.category);
+          return `
+            <div class="news-card" onclick="openNews(${news.id})">
+              <img class="news-card-img" src="${news.image}" alt="${news.title}">
+              <div class="news-card-body">
+                <span class="news-tag ${catInfo.class}">${catInfo.name}</span>
+                <h3 class="news-title">${news.title}</h3>
+                <p class="news-desc">${news.description}</p>
+                <div class="news-meta">
+                  <span class="news-source"><i class="fas fa-newspaper"></i> ${news.source}</span>
+                  <span class="news-time"><i class="far fa-clock"></i> ${news.time}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
     }
     
-    function getCategoryName(cat) {
-      const names = { tech: 'Tech', thai: 'ไทย', world: 'โลก', econ: 'เศรษฐกิจ' };
-      return names[cat] || cat;
+    function openNews(id) {
+      const news = newsData.find(n => n.id === id);
+      if (news) {
+        alert(`${news.title}\n\n${news.description}\n\nแหล่งข่าว: ${news.source}`);
+      }
     }
     
-    function loadNews() {
-      const container = document.getElementById('newsContainer');
-      container.innerHTML = `
-        <div class="loading">
-          <div class="spinner"></div>
-          <p>กำลังโหลดข่าว...</p>
-        </div>
-      `;
-      setTimeout(renderNews, 800);
+    function setActiveNav(el, tab) {
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      el.classList.add('active');
+      
+      if (tab === 'saved') {
+        showSavedNews();
+      }
     }
     
-    // Initial load
+    function showSavedNews() {
+      const grid = document.getElementById('newsGrid');
+      if (savedNews.length === 0) {
+        grid.innerHTML = `
+          <div style="text-align: center; padding: 40px; color: #64748b;">
+            <i class="far fa-bookmark" style="font-size: 48px; margin-bottom: 16px;"></i>
+            <p>ยังไม่มีข่าวที่บันทึก</p>
+          </div>
+        `;
+      }
+    }
+    
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    // Initialize
+    document.getElementById('searchInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') searchNews();
+    });
+    
+    // Update year
+    document.querySelector('.header p').innerHTML = `ข่าวกระแส • อัพเดททุกวัน • ${new Date().getFullYear()}`;
+    
+    // Initial render
     renderNews();
+    
+    // Pull to refresh
+    let pullStartY = 0;
+    document.addEventListener('touchstart', e => {
+      pullStartY = e.touches[0].clientY;
+    });
+    
+    document.addEventListener('touchend', e => {
+      const pullEndY = e.changedTouches[0].clientY;
+      if (pullStartY - pullEndY > 100 && window.scrollY < 50) {
+        const pullRefresh = document.getElementById('pullRefresh');
+        pullRefresh.classList.add('active');
+        setTimeout(() => {
+          renderNews();
+          pullRefresh.classList.remove('active');
+        }, 1000);
+      }
+    });
   </script>
 </body>
 </html>
